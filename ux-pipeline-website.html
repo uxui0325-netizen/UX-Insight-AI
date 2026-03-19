@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Automation Pipeline</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0A0A0F;
+  --bg2:      #111118;
+  --bg3:      #16161F;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.12);
+  --text:     #E8E6F0;
+  --muted:    #7A788A;
+  --accent:   #7B6FE8;
+  --accent2:  #4ECFAB;
+  --accent3:  #F2845A;
+  --red:      #E25555;
+  --green:    #4ECFAB;
+  --amber:    #F2A84E;
+  --display:  'Syne', sans-serif;
+  --body:     'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 64px;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; color: var(--text); }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; letter-spacing: 0.03em; transition: color .2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta { font-size: 12px; font-weight: 500; font-family: var(--display); letter-spacing: 0.08em; padding: 8px 20px; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; cursor: pointer; background: none; transition: all .2s; }
+.nav-cta:hover { background: var(--accent); color: #fff; }
+
+/* ── SECTIONS ── */
+section { padding: 120px 0; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh; display: flex; align-items: center;
+  position: relative; overflow: hidden; padding: 0;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(123,111,232,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123,111,232,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-glow {
+  position: absolute; width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(123,111,232,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px; pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute; width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78,207,171,0.08) 0%, transparent 70%);
+  bottom: 0; left: 200px; pointer-events: none;
+}
+.hero-inner { position: relative; z-index: 2; padding: 0 48px; max-width: 1100px; margin: 0 auto; width: 100%; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-family: var(--display); font-weight: 600;
+  letter-spacing: 0.14em; color: var(--accent2);
+  border: 1px solid rgba(78,207,171,0.3); padding: 6px 14px; border-radius: 2px;
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp .6s .1s forwards;
+}
+.hero-eyebrow::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent2); flex-shrink:0; }
+h1.hero-title {
+  font-family: var(--display); font-size: clamp(42px, 6vw, 80px);
+  font-weight: 800; line-height: 1.0; letter-spacing: -0.02em;
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeUp .6s .2s forwards;
+}
+h1.hero-title em { font-style: normal; color: var(--accent); }
+h1.hero-title .line2 { color: var(--muted); }
+.hero-sub {
+  font-size: 18px; font-weight: 300; color: var(--muted); max-width: 560px;
+  line-height: 1.7; margin-bottom: 48px;
+  opacity: 0; animation: fadeUp .6s .3s forwards;
+}
+.hero-stats {
+  display: flex; gap: 48px; margin-bottom: 56px;
+  opacity: 0; animation: fadeUp .6s .4s forwards;
+}
+.hero-stat-num { font-family: var(--display); font-size: 36px; font-weight: 800; color: var(--text); line-height: 1; }
+.hero-stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.hero-stat-arrow { font-size: 20px; color: var(--accent2); align-self: center; }
+.hero-ctas { display: flex; gap: 16px; opacity: 0; animation: fadeUp .6s .5s forwards; }
+.btn-primary {
+  font-family: var(--display); font-size: 13px; font-weight: 600;
+  letter-spacing: 0.08em; padding: 14px 32px;
+  background: var(--accent); color: #fff; border: none; border-radius: 4px;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-primary:hover { background: #6860d4; transform: translateY(-1px); }
+.btn-ghost {
+  font-family: var(--display); font-size: 13px; font-weight: 500;
+  letter-spacing: 0.06em; padding: 14px 32px;
+  background: none; color: var(--muted); border: 1px solid var(--border2);
+  border-radius: 4px; cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+/* ── SECTION HEADERS ── */
+.section-label {
+  font-size: 11px; font-family: var(--display); font-weight: 600;
+  letter-spacing: 0.14em; color: var(--accent); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::before { content:''; width: 24px; height: 1px; background: var(--accent); }
+h2.section-title {
+  font-family: var(--display); font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px;
+}
+.section-sub { font-size: 16px; font-weight: 300; color: var(--muted); max-width: 520px; line-height: 1.7; }
+
+/* ── PIPELINE STEPS ── */
+#pipeline { background: var(--bg2); }
+.pipeline-grid {
+  display: flex; flex-direction: column; gap: 0;
+  margin-top: 64px; position: relative;
+}
+.pipeline-grid::before {
+  content:''; position: absolute; left: 31px; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(to bottom, transparent, var(--border2) 10%, var(--border2) 90%, transparent);
+}
+.pipeline-step {
+  display: grid; grid-template-columns: 64px 1fr; gap: 32px;
+  padding: 40px 0; border-bottom: 1px solid var(--border);
+  opacity: 0; transform: translateX(-20px);
+  transition: opacity .5s, transform .5s;
+}
+.pipeline-step.visible { opacity: 1; transform: none; }
+.pipeline-step:last-child { border-bottom: none; }
+.step-num-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.step-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--display); font-weight: 800; font-size: 15px;
+  flex-shrink: 0; position: relative; z-index: 2;
+  border: 1px solid;
+}
+.step-num.agent { background: rgba(123,111,232,0.15); border-color: rgba(123,111,232,0.4); color: var(--accent); }
+.step-num.yours { background: rgba(78,207,171,0.1); border-color: rgba(78,207,171,0.3); color: var(--accent2); }
+.step-num.define { background: rgba(242,132,90,0.1); border-color: rgba(242,132,90,0.3); color: var(--accent3); }
+.step-body {}
+.step-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.step-name { font-family: var(--display); font-size: 20px; font-weight: 700; }
+.step-tag {
+  font-size: 10px; font-family: var(--display); font-weight: 600; letter-spacing: 0.1em;
+  padding: 4px 10px; border-radius: 2px; flex-shrink: 0; margin-top: 4px;
+}
+.tag-agent { background: rgba(123,111,232,0.15); color: var(--accent); border: 1px solid rgba(123,111,232,0.3); }
+.tag-you   { background: rgba(78,207,171,0.1);  color: var(--accent2); border: 1px solid rgba(78,207,171,0.25); }
+.tag-def   { background: rgba(242,132,90,0.1);  color: var(--accent3); border: 1px solid rgba(242,132,90,0.25); }
+.step-desc { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+.step-outputs { display: flex; flex-wrap: wrap; gap: 8px; }
+.output-pill {
+  font-size: 12px; padding: 4px 12px; border-radius: 2px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border2);
+  color: var(--muted);
+}
+
+/* ── BEFORE / AFTER ── */
+#beforeafter { background: var(--bg); }
+.ba-toggle {
+  display: flex; gap: 0; margin: 48px 0 40px;
+  border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; width: fit-content;
+}
+.ba-btn {
+  padding: 10px 28px; font-family: var(--display); font-size: 13px; font-weight: 600;
+  letter-spacing: 0.06em; cursor: pointer; border: none; transition: all .2s;
+}
+.ba-btn.before { background: rgba(226,85,85,0.15); color: var(--red); }
+.ba-btn.after  { background: transparent; color: var(--muted); }
+.ba-btn.before.active { background: var(--red); color: #fff; }
+.ba-btn.after.active  { background: var(--green); color: #0A0A0F; }
+.ba-btn.after { border-left: 1px solid var(--border2); }
+
+.ba-timeline { display: flex; flex-direction: column; gap: 3px; }
+.ba-row {
+  display: grid; grid-template-columns: 180px 1fr;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; overflow: hidden;
+  transition: all .3s;
+}
+.ba-stage {
+  padding: 20px 24px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.ba-stage-name { font-family: var(--display); font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.ba-stage-time { font-size: 11px; font-weight: 600; font-family: var(--display); }
+.ba-content { padding: 20px 28px; }
+.ba-task { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 10px; }
+.ba-note {
+  font-size: 12px; font-style: italic; padding: 8px 14px;
+  border-left: 3px solid; border-radius: 0 4px 4px 0;
+  line-height: 1.5;
+}
+.before-mode .ba-stage-time { color: var(--red); }
+.before-mode .ba-note { background: rgba(226,85,85,0.06); border-color: var(--red); color: #e28080; }
+.after-mode .ba-stage-time { color: var(--green); }
+.after-mode .ba-note { background: rgba(78,207,171,0.06); border-color: var(--green); color: #7ae0c4; }
+
+/* ── TIME SAVED GRAPHIC ── */
+#timesaved { background: var(--bg2); }
+.time-bars { display: flex; flex-direction: column; gap: 20px; margin-top: 56px; }
+.time-bar-row { display: grid; grid-template-columns: 180px 1fr 80px; gap: 16px; align-items: center; }
+.time-bar-label { font-size: 13px; font-family: var(--display); font-weight: 600; color: var(--muted); text-align: right; }
+.time-bar-track { height: 36px; background: rgba(255,255,255,0.04); border-radius: 3px; position: relative; overflow: hidden; border: 1px solid var(--border); }
+.time-bar-fill {
+  height: 100%; border-radius: 3px; display: flex; align-items: center; padding-left: 12px;
+  font-size: 12px; font-weight: 600; font-family: var(--display);
+  transition: width 1.2s cubic-bezier(.16,1,.3,1);
+  width: 0;
+}
+.bar-before { background: linear-gradient(90deg, rgba(226,85,85,0.6), rgba(226,85,85,0.3)); color: #ffaaaa; }
+.bar-after  { background: linear-gradient(90deg, rgba(78,207,171,0.6), rgba(78,207,171,0.3)); color: #7afce4; }
+.time-bar-val { font-size: 13px; font-family: var(--display); font-weight: 700; }
+.bar-row-before .time-bar-val { color: var(--red); }
+.bar-row-after  .time-bar-val { color: var(--green); }
+.time-total {
+  margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.time-total-card {
+  padding: 32px; border-radius: 8px; border: 1px solid var(--border2);
+  text-align: center;
+}
+.time-total-card.before-card { background: rgba(226,85,85,0.06); border-color: rgba(226,85,85,0.2); }
+.time-total-card.after-card  { background: rgba(78,207,171,0.06); border-color: rgba(78,207,171,0.2); }
+.total-num { font-family: var(--display); font-size: 52px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+.before-card .total-num { color: var(--red); }
+.after-card  .total-num { color: var(--green); }
+.total-label { font-size: 13px; color: var(--muted); }
+.saved-badge {
+  grid-column: 1 / -1; text-align: center; padding: 20px;
+  background: rgba(123,111,232,0.08); border: 1px solid rgba(123,111,232,0.25);
+  border-radius: 8px; margin-top: 4px;
+  font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--accent);
+}
+
+/* ── PROS CONS ── */
+#proscons { background: var(--bg); }
+.step-tabs { display: flex; gap: 4px; margin: 40px 0 32px; flex-wrap: wrap; }
+.step-tab {
+  padding: 8px 20px; font-family: var(--display); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em; cursor: pointer; border-radius: 4px; border: 1px solid var(--border2);
+  background: transparent; color: var(--muted); transition: all .2s;
+}
+.step-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pc-panel { display: none; }
+.pc-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pc-col { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 28px; }
+.pc-col-head {
+  font-family: var(--display); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.08em; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+.pc-col-head::before { content:''; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pc-pros .pc-col-head { color: var(--green); }
+.pc-pros .pc-col-head::before { background: var(--green); }
+.pc-cons .pc-col-head { color: var(--red); }
+.pc-cons .pc-col-head::before { background: var(--red); }
+.pc-item {
+  font-size: 14px; color: var(--muted); line-height: 1.6;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.pc-item:last-child { border-bottom: none; }
+.pc-item strong { color: var(--text); font-weight: 400; }
+.mitigation-block { margin-top: 24px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 28px; }
+.mit-head { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent2); margin-bottom: 20px; }
+.mit-row { display: grid; grid-template-columns: 1fr 16px 1fr; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.mit-row:last-child { border-bottom: none; }
+.mit-con { color: var(--red); opacity: .8; }
+.mit-arr { color: var(--muted); text-align: center; margin-top: 2px; }
+.mit-fix { color: var(--accent2); }
+
+/* ── INSIGHTS ── */
+#insights { background: var(--bg2); }
+.insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.insight-card {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  padding: 28px; transition: all .2s;
+  opacity: 0; transform: translateY(16px);
+}
+.insight-card.visible { opacity: 1; transform: none; }
+.insight-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.insight-num { font-family: var(--display); font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 12px; }
+.insight-card:nth-child(1) .insight-num { color: var(--accent); }
+.insight-card:nth-child(2) .insight-num { color: var(--accent2); }
+.insight-card:nth-child(3) .insight-num { color: var(--accent3); }
+.insight-card:nth-child(4) .insight-num { color: var(--amber); }
+.insight-card:nth-child(5) .insight-num { color: var(--red); }
+.insight-card:nth-child(6) .insight-num { color: var(--accent); }
+.insight-title { font-family: var(--display); font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.insight-text { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 48px; text-align: center;
+}
+.footer-logo { font-family: var(--display); font-weight: 800; font-size: 18px; margin-bottom: 12px; }
+.footer-logo span { color: var(--accent); }
+.footer-sub { font-size: 13px; color: var(--muted); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">UX<span>.</span>PIPELINE</div>
+  <div class="nav-links">
+    <a href="#pipeline">The 5 Steps</a>
+    <a href="#beforeafter">Before vs After</a>
+    <a href="#timesaved">Time Saved</a>
+    <a href="#proscons">Pros &amp; Cons</a>
+    <a href="#insights">Key Insights</a>
+  </div>
+  <button class="nav-cta" onclick="document.getElementById('pipeline').scrollIntoView({behavior:'smooth'})">View Pipeline</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Product Requirements Document · v1.1</div>
+    <h1 class="hero-title">
+      Automate your<br>
+      <em>entire UX process</em><br>
+      <span class="line2">end to end.</span>
+    </h1>
+    <p class="hero-sub">A 5-step AI-powered pipeline that converts raw client inputs into reviewed, handoff-ready designs — saving 2.5 days per project.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num" style="color:var(--red)">3–4 days</div>
+        <div class="hero-stat-label">Before</div>
+      </div>
+      <div class="hero-stat-arrow">→</div>
+      <div>
+        <div class="hero-stat-num" style="color:var(--green)">~6 hours</div>
+        <div class="hero-stat-label">After</div>
+      </div>
+      <div style="width:1px;background:var(--border);margin:0 16px"></div>
+      <div>
+        <div class="hero-stat-num" style="color:var(--accent)">3</div>
+        <div class="hero-stat-label">AI agents</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" style="color:var(--accent2)">2</div>
+        <div class="hero-stat-label">Designer steps</div>
+      </div>
+    </div>
+    <div class="hero-ctas">
+      <a href="#pipeline" class="btn-primary">See the pipeline</a>
+      <a href="#beforeafter" class="btn-ghost">View demo comparison</a>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="container">
+    <div class="section-label">THE SYSTEM</div>
+    <h2 class="section-title">5 steps. 3 agents.<br>Complete UX coverage.</h2>
+    <p class="section-sub">Three steps are fully automated by AI. One is your design system rulebook — defined once, reused forever. One is where your craft lives.</p>
+
+    <div class="pipeline-grid">
+
+      <div class="pipeline-step" data-delay="0">
+        <div class="step-num-wrap">
+          <div class="step-num agent">01</div>
+        </div>
+        <div class="step-body">
+          <div class="step-top">
+            <div class="step-name">Requirements + Strategy</div>
+            <span class="step-tag tag-agent">AI AGENT</span>
+          </div>
+          <p class="step-desc">Converts any raw input — client brief, voice note, PRD, or existing product — into structured user stories, a priority matrix, and a one-page strategy brief. Three internal sub-steps run in a single pass: simplify, analyse, decide.</p>
+          <div class="step-outputs">
+            <span class="output-pill">User stories + criteria</span>
+            <span class="output-pill">Priority matrix</span>
+            <span class="output-pill">Risk log</span>
+            <span class="output-pill">Strategy brief</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-step" data-delay="100">
+        <div class="step-num-wrap">
+          <div class="step-num agent">02</div>
+        </div>
+        <div class="step-body">
+          <div class="step-top">
+            <div class="step-name">System Thinking</div>
+            <span class="step-tag tag-agent">AI AGENT</span>
+          </div>
+          <p class="step-desc">Takes the strategy brief and runs a system-level analysis. Scores each decision on four axes — user value, business value, complexity, strategic alignment. Maps second-order effects and dependency conflicts before a single frame is drawn.</p>
+          <div class="step-outputs">
+            <span class="output-pill">Decision scores</span>
+            <span class="output-pill">Trade-off map</span>
+            <span class="output-pill">Dependency flags</span>
+            <span class="output-pill">Quick-mode option</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-step" data-delay="200">
+        <div class="step-num-wrap">
+          <div class="step-num define">03</div>
+        </div>
+        <div class="step-body">
+          <div class="step-top">
+            <div class="step-name">Design System Definition</div>
+            <span class="step-tag tag-def">YOU DEFINE</span>
+          </div>
+          <p class="step-desc">You define your design system once — colours, typography, spacing, component rules, accessibility standards. This document becomes the rulebook Step 5 reviews against. Defined once, reused on every project. The most compounding investment in the pipeline.</p>
+          <div class="step-outputs">
+            <span class="output-pill">Token library</span>
+            <span class="output-pill">Component rules</span>
+            <span class="output-pill">Fixed vs flexible split</span>
+            <span class="output-pill">WCAG standards</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-step" data-delay="300">
+        <div class="step-num-wrap">
+          <div class="step-num yours">04</div>
+        </div>
+        <div class="step-body">
+          <div class="step-top">
+            <div class="step-name">You Design Mockups</div>
+            <span class="step-tag tag-you">YOU DESIGN</span>
+          </div>
+          <p class="step-desc">Fully yours. With a clear strategy brief, a scored priority list, and design tokens already loaded in Figma — you focus entirely on craft. No second-guessing priorities. No rebuilding components from memory. The brief is pinned as a Figma page.</p>
+          <div class="step-outputs">
+            <span class="output-pill">Figma frames</span>
+            <span class="output-pill">All screen states</span>
+            <span class="output-pill">Mobile + desktop</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-step" data-delay="400">
+        <div class="step-num-wrap">
+          <div class="step-num agent">05</div>
+        </div>
+        <div class="step-body">
+          <div class="step-top">
+            <div class="step-name">Design Review Agent</div>
+            <span class="step-tag tag-agent">AI AGENT</span>
+          </div>
+          <p class="step-desc">Takes your Figma frames, reads them against your Step 3 guidelines and Step 1–2 flows, and produces a written critique document in minutes. Every issue is severity-rated and rule-referenced — not generic feedback.</p>
+          <div class="step-outputs">
+            <span class="output-pill">Written critique</span>
+            <span class="output-pill">Critical / important / nice-to-have</span>
+            <span class="output-pill">Accessibility flags</span>
+            <span class="output-pill">Compliance score</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section id="beforeafter">
+  <div class="container">
+    <div class="section-label">REAL SCENARIO</div>
+    <h2 class="section-title">Same project.<br>Completely different experience.</h2>
+    <p class="section-sub">A client sends a rough WhatsApp message asking for a fintech onboarding redesign. Here is exactly what happens — with and without the pipeline.</p>
+
+    <div class="ba-toggle">
+      <button class="ba-btn before active" onclick="switchMode('before')">Without pipeline</button>
+      <button class="ba-btn after" onclick="switchMode('after')">With pipeline</button>
+    </div>
+
+    <div class="ba-timeline before-mode" id="baTimeline">
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s1name">Day 1–2</div>
+          <div class="ba-stage-time" id="s1time">1–2 days</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s1task">Read the WhatsApp message 3 times. Write 6 clarifying questions. Wait a full day for partial answers. Manually build a Notion doc from incomplete inputs. Guess at priorities with no framework.</div>
+          <div class="ba-note" id="s1note">Blocked waiting for client. Requirements based on guesswork. No scoring or structure.</div>
+        </div>
+      </div>
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s2name">Strategy</div>
+          <div class="ba-stage-time" id="s2time">1–2 hours</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s2task">Debate whether to redesign signup or KYC. No scoring framework. Decide on gut instinct. No way to justify the decision to the client if challenged.</div>
+          <div class="ba-note" id="s2note">Decision is subjective. Could be wrong. No audit trail to defend it later.</div>
+        </div>
+      </div>
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s3name">Design system</div>
+          <div class="ba-stage-time" id="s3time">30–60 min</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s3task">Start designing. Realise 2 screens in that you're unsure about button styles. Check 3 old Figma files. Try to match components manually. Inconsistencies creep in unnoticed.</div>
+          <div class="ba-note" id="s3note">Design system lives in your head. Rebuilt from memory every time. Inconsistency compounds.</div>
+        </div>
+      </div>
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s4name">Design</div>
+          <div class="ba-stage-time" id="s4time">4–6 hours</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s4task">Design 6 screens while second-guessing priorities. Make 3 decisions that contradict the original brief. Discover halfway through a scope gap the client never mentioned. Partial restart.</div>
+          <div class="ba-note" id="s4note">Designing without a clear brief leads to drift. Scope gaps surface mid-design — causing restarts.</div>
+        </div>
+      </div>
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s5name">Review</div>
+          <div class="ba-stage-time" id="s5time">2 days wait</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s5task">Send to a colleague. Wait 1–2 days. Receive vague feedback: "looks good but the button feels off." Revise based on instinct, not rules. No severity rating. No documentation.</div>
+          <div class="ba-note" id="s5note">Review is slow, subjective, and inconsistent. No reference to design rules. No audit trail.</div>
+        </div>
+      </div>
+
+      <div class="ba-row">
+        <div class="ba-stage">
+          <div class="ba-stage-name" id="s6name">Handoff</div>
+          <div class="ba-stage-time" id="s6time">2–3 hours</div>
+        </div>
+        <div class="ba-content">
+          <div class="ba-task" id="s6task">Write dev specs manually from memory. Miss 3 edge cases — empty state, loading state, network error. Developer returns with questions 2 days later. Partial redesign required.</div>
+          <div class="ba-note" id="s6note">Incomplete specs block developers. Edge cases discovered in dev — the most expensive time to find them.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TIME SAVED -->
+<section id="timesaved">
+  <div class="container">
+    <div class="section-label">THE NUMBERS</div>
+    <h2 class="section-title">2.5 days saved.<br>Every project.</h2>
+    <p class="section-sub">The design step itself doesn't change much. What disappears is everything around it — the waiting, the guessing, the rework.</p>
+
+    <div class="time-bars" id="timeBars">
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Requirements</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="90">1–2 days</div>
+        </div>
+        <div class="time-bar-val">1–2 days</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="3">5 min</div>
+        </div>
+        <div class="time-bar-val">5 min</div>
+      </div>
+
+      <div style="height:8px"></div>
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Strategy</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="15">1–2 hrs</div>
+        </div>
+        <div class="time-bar-val">1–2 hrs</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="1">3 min</div>
+        </div>
+        <div class="time-bar-val">3 min</div>
+      </div>
+
+      <div style="height:8px"></div>
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Design system</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="7">30–60 min</div>
+        </div>
+        <div class="time-bar-val">30–60 min</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="0.5">0 min</div>
+        </div>
+        <div class="time-bar-val">0 min</div>
+      </div>
+
+      <div style="height:8px"></div>
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Design</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="55">4–6 hrs</div>
+        </div>
+        <div class="time-bar-val">4–6 hrs</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="40">3–4 hrs</div>
+        </div>
+        <div class="time-bar-val">3–4 hrs</div>
+      </div>
+
+      <div style="height:8px"></div>
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Review</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="100">2 days</div>
+        </div>
+        <div class="time-bar-val">2 days</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="1">8 min</div>
+        </div>
+        <div class="time-bar-val">8 min</div>
+      </div>
+
+      <div style="height:8px"></div>
+
+      <div class="time-bar-row bar-row-before">
+        <div class="time-bar-label">Handoff</div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-before" data-width="25">2–3 hrs</div>
+        </div>
+        <div class="time-bar-val">2–3 hrs</div>
+      </div>
+      <div class="time-bar-row bar-row-after">
+        <div class="time-bar-label"></div>
+        <div class="time-bar-track">
+          <div class="time-bar-fill bar-after" data-width="5">30 min</div>
+        </div>
+        <div class="time-bar-val">30 min</div>
+      </div>
+    </div>
+
+    <div class="time-total">
+      <div class="time-total-card before-card">
+        <div class="total-num">3–4</div>
+        <div class="total-label">days without the pipeline</div>
+      </div>
+      <div class="time-total-card after-card">
+        <div class="total-num">~6</div>
+        <div class="total-label">hours with the pipeline</div>
+      </div>
+      <div class="saved-badge">~2.5 days saved per project — every project, permanently</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROS & CONS -->
+<section id="proscons">
+  <div class="container">
+    <div class="section-label">HONEST ASSESSMENT</div>
+    <h2 class="section-title">Pros, cons, and<br>how we reduce each one.</h2>
+    <p class="section-sub">Every step has tradeoffs. Here they are — with a concrete mitigation for each con.</p>
+
+    <div class="step-tabs">
+      <button class="step-tab active" onclick="switchTab(0)">Step 1</button>
+      <button class="step-tab" onclick="switchTab(1)">Step 2</button>
+      <button class="step-tab" onclick="switchTab(2)">Step 3</button>
+      <button class="step-tab" onclick="switchTab(3)">Step 4</button>
+      <button class="step-tab" onclick="switchTab(4)">Step 5</button>
+    </div>
+
+    <div id="pc0" class="pc-panel active">
+      <div class="pc-col pc-pros">
+        <div class="pc-col-head">PROS</div>
+        <div class="pc-item">Converts vague briefs to structured output <strong>instantly</strong></div>
+        <div class="pc-item">Eliminates multiple rounds of back-and-forth clarification</div>
+        <div class="pc-item">Works with any input type — voice, PDF, rough text</div>
+        <div class="pc-item">Priority matrix saves hours of alignment meetings</div>
+      </div>
+      <div class="pc-col pc-cons">
+        <div class="pc-col-head">CONS</div>
+        <div class="pc-item">May misinterpret ambiguous business language</div>
+        <div class="pc-item">Requires a validation scan before approving</div>
+        <div class="pc-item">Quality depends on the detail of the input</div>
+        <div class="pc-item">May oversimplify complex domain requirements</div>
+      </div>
+      <div class="mitigation-block" style="grid-column:1/-1">
+        <div class="mit-head">MITIGATIONS</div>
+        <div class="mit-row"><div class="mit-con">Misinterprets ambiguous language</div><div class="mit-arr">→</div><div class="mit-fix">Add a glossary section to your prompt defining key business terms</div></div>
+        <div class="mit-row"><div class="mit-con">Requires validation before approving</div><div class="mit-arr">→</div><div class="mit-fix">Build a 5-min scan checklist — 3 questions you always verify</div></div>
+        <div class="mit-row"><div class="mit-con">Quality depends on input detail</div><div class="mit-arr">→</div><div class="mit-fix">Create a standard intake form clients fill before the agent runs</div></div>
+        <div class="mit-row"><div class="mit-con">Oversimplifies complex domains</div><div class="mit-arr">→</div><div class="mit-fix">Add a complexity flag instruction — agent marks uncertain items</div></div>
+      </div>
+    </div>
+
+    <div id="pc1" class="pc-panel">
+      <div class="pc-col pc-pros">
+        <div class="pc-col-head">PROS</div>
+        <div class="pc-item">Surfaces risks before design starts — prevents rework</div>
+        <div class="pc-item">Decision scoring removes subjectivity from feature debates</div>
+        <div class="pc-item">Makes second-order effects visible before they cost you</div>
+        <div class="pc-item">Speeds up stakeholder buy-in with a scored strategy brief</div>
+      </div>
+      <div class="pc-col pc-cons">
+        <div class="pc-col-head">CONS</div>
+        <div class="pc-item">Scores are only as good as context provided</div>
+        <div class="pc-item">Can feel too analytical for fast-moving projects</div>
+        <div class="pc-item">May flag false risks on well-understood problems</div>
+        <div class="pc-item">Needs calibration per product type (B2B vs consumer)</div>
+      </div>
+      <div class="mitigation-block" style="grid-column:1/-1">
+        <div class="mit-head">MITIGATIONS</div>
+        <div class="mit-row"><div class="mit-con">Scores depend on context quality</div><div class="mit-arr">→</div><div class="mit-fix">Feed a product context doc once — business model, users, metrics — reuse every time</div></div>
+        <div class="mit-row"><div class="mit-con">Too analytical for fast projects</div><div class="mit-arr">→</div><div class="mit-fix">Create a quick-mode prompt — 3 decisions max, 1 paragraph output</div></div>
+        <div class="mit-row"><div class="mit-con">Flags false risks on familiar problems</div><div class="mit-arr">→</div><div class="mit-fix">Add a known-context section telling the agent what risks are already resolved</div></div>
+        <div class="mit-row"><div class="mit-con">Needs calibration per product type</div><div class="mit-arr">→</div><div class="mit-fix">Build 2 prompt variants — B2B and consumer — swap per project</div></div>
+      </div>
+    </div>
+
+    <div id="pc2" class="pc-panel">
+      <div class="pc-col pc-pros">
+        <div class="pc-col-head">PROS</div>
+        <div class="pc-item">One source of truth — defined once, reused on every project</div>
+        <div class="pc-item">Makes Step 5 review precise and objective, not subjective</div>
+        <div class="pc-item">Forces you to explicitly codify your design thinking</div>
+        <div class="pc-item">Eliminates per-project inconsistency permanently</div>
+      </div>
+      <div class="pc-col pc-cons">
+        <div class="pc-col-head">CONS</div>
+        <div class="pc-item">Time-consuming to define well the first time</div>
+        <div class="pc-item">Becomes outdated if not maintained regularly</div>
+        <div class="pc-item">Too rigid a system can slow creative exploration</div>
+        <div class="pc-item">Multiple clients may need different systems</div>
+      </div>
+      <div class="mitigation-block" style="grid-column:1/-1">
+        <div class="mit-head">MITIGATIONS</div>
+        <div class="mit-row"><div class="mit-con">Time-consuming to define initially</div><div class="mit-arr">→</div><div class="mit-fix">Start with 10 core rules only — colours, type scale, spacing, 3 components. Expand later</div></div>
+        <div class="mit-row"><div class="mit-con">Becomes outdated without maintenance</div><div class="mit-arr">→</div><div class="mit-fix">Set a monthly 20-min review — add a last-updated date as a forcing function</div></div>
+        <div class="mit-row"><div class="mit-con">Too rigid for creative exploration</div><div class="mit-arr">→</div><div class="mit-fix">Split into fixed rules vs flexible guidelines — agent enforces fixed only</div></div>
+        <div class="mit-row"><div class="mit-con">Multiple clients need different systems</div><div class="mit-arr">→</div><div class="mit-fix">Use a base system with a client override layer — one doc extends the base</div></div>
+      </div>
+    </div>
+
+    <div id="pc3" class="pc-panel">
+      <div class="pc-col pc-pros">
+        <div class="pc-col-head">PROS</div>
+        <div class="pc-item">Full creative control — your expertise, taste, and craft</div>
+        <div class="pc-item">Designing from a clear brief means faster, focused execution</div>
+        <div class="pc-item">No AI guessing your visual intent — output is entirely yours</div>
+        <div class="pc-item">Human judgment at the irreplaceable core of the process</div>
+      </div>
+      <div class="pc-col pc-cons">
+        <div class="pc-col-head">CONS</div>
+        <div class="pc-item">Most time-intensive step — no automation here</div>
+        <div class="pc-item">Bottleneck when working across multiple projects</div>
+        <div class="pc-item">Easy to drift from strategy brief without a reminder</div>
+        <div class="pc-item">Relies on Step 3 being well-defined to stay consistent</div>
+      </div>
+      <div class="mitigation-block" style="grid-column:1/-1">
+        <div class="mit-head">MITIGATIONS</div>
+        <div class="mit-row"><div class="mit-con">Most time-intensive step</div><div class="mit-arr">→</div><div class="mit-fix">Build a Figma template library from your design system — compose, don't rebuild</div></div>
+        <div class="mit-row"><div class="mit-con">Bottleneck across multiple projects</div><div class="mit-arr">→</div><div class="mit-fix">Time-box each screen — 25-min Pomodoro per key flow, not open-ended</div></div>
+        <div class="mit-row"><div class="mit-con">Easy to drift from the strategy brief</div><div class="mit-arr">→</div><div class="mit-fix">Pin the strategy brief as a Figma page — visible while designing, not in a separate tab</div></div>
+        <div class="mit-row"><div class="mit-con">Relies on Step 3 being well-defined</div><div class="mit-arr">→</div><div class="mit-fix">Embed design system tokens directly in Figma — one source, no manual checking</div></div>
+      </div>
+    </div>
+
+    <div id="pc4" class="pc-panel">
+      <div class="pc-col pc-pros">
+        <div class="pc-col-head">PROS</div>
+        <div class="pc-item">Instant, consistent critique — no waiting for peer review</div>
+        <div class="pc-item">Catches guideline violations missed after hours of designing</div>
+        <div class="pc-item">Written critique doubles as documentation and client comms</div>
+        <div class="pc-item">Gets sharper over time as guidelines are refined</div>
+      </div>
+      <div class="pc-col pc-cons">
+        <div class="pc-col-head">CONS</div>
+        <div class="pc-item">Cannot evaluate visual aesthetics — rule compliance only</div>
+        <div class="pc-item">Figma API integration requires initial setup effort</div>
+        <div class="pc-item">Noisy feedback if guidelines are too broad</div>
+        <div class="pc-item">Does not replace user testing</div>
+      </div>
+      <div class="mitigation-block" style="grid-column:1/-1">
+        <div class="mit-head">MITIGATIONS</div>
+        <div class="mit-row"><div class="mit-con">Cannot evaluate aesthetics</div><div class="mit-arr">→</div><div class="mit-fix">Add a self-review step — rate aesthetics on 3 criteria yourself before running the agent</div></div>
+        <div class="mit-row"><div class="mit-con">Figma API needs setup effort</div><div class="mit-arr">→</div><div class="mit-fix">Start with screenshot upload — paste Figma exports into Claude directly, no API needed initially</div></div>
+        <div class="mit-row"><div class="mit-con">Noisy with broad guidelines</div><div class="mit-arr">→</div><div class="mit-fix">Add severity tiers — agent flags critical issues first pass only</div></div>
+        <div class="mit-row"><div class="mit-con">Does not replace user testing</div><div class="mit-arr">→</div><div class="mit-fix">Use critique doc as pre-test checklist — fix agent issues first, then test with real users</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="insights">
+  <div class="container">
+    <div class="section-label">WHY IT MATTERS</div>
+    <h2 class="section-title">The numbers are the<br>least interesting part.</h2>
+    <p class="section-sub">The real value is in what changes structurally — how risk is caught, how decisions are documented, and how the system compounds over time.</p>
+
+    <div class="insight-grid">
+      <div class="insight-card" data-delay="0">
+        <div class="insight-num">5min</div>
+        <div class="insight-title">Brief to structured requirements</div>
+        <div class="insight-text">A 1-day clarification wait becomes 5 minutes. 8 user stories, scored, with acceptance criteria — work that normally takes a full morning of back-and-forth emails.</div>
+      </div>
+      <div class="insight-card" data-delay="100">
+        <div class="insight-num">0</div>
+        <div class="insight-title">Surprises at developer handoff</div>
+        <div class="insight-text">The agent flags missing screen states before handoff. Empty, loading, error — every state is documented. Developers receive complete specs. No revisits.</div>
+      </div>
+      <div class="insight-card" data-delay="200">
+        <div class="insight-num">3min</div>
+        <div class="insight-title">KYC dependency caught before design</div>
+        <div class="insight-text">In the old process, the KYC + email dependency would be discovered during dev handoff — triggering a full redesign. The system thinking agent catches it before frame one is drawn.</div>
+      </div>
+      <div class="insight-card" data-delay="300">
+        <div class="insight-num">∞</div>
+        <div class="insight-title">Design system value compounds</div>
+        <div class="insight-text">Defined once, reused forever. The first project costs a few hours. By project 3 the investment has paid for itself many times over. Every project after benefits automatically.</div>
+      </div>
+      <div class="insight-card" data-delay="400">
+        <div class="insight-num">100%</div>
+        <div class="insight-title">Every decision has a paper trail</div>
+        <div class="insight-text">When a client questions why you made a design call, you have a scored, reasoned brief to show — not just your instinct. Decisions are documented before the first frame is drawn.</div>
+      </div>
+      <div class="insight-card" data-delay="500">
+        <div class="insight-num">v2</div>
+        <div class="insight-title">The system gets better over time</div>
+        <div class="insight-text">Each time you refine a prompt or improve a guideline, every future project benefits. Unlike a human process that resets per project, this pipeline accumulates your expertise.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">UX<span>.</span>PIPELINE</div>
+  <div class="footer-sub">Product Requirements Document · v1.1 · March 2026 · Confidential — Internal Use Only</div>
+</footer>
+
+<script>
+// ── BEFORE / AFTER TOGGLE ──────────────────────────────────────────────────
+const data = {
+  before: [
+    { name:"Day 1–2", time:"1–2 days",  task:"Read the WhatsApp message 3 times. Write 6 clarifying questions. Wait a full day for partial answers. Manually build a Notion doc from incomplete inputs. Guess at priorities with no framework.", note:"Blocked waiting for client. Requirements based on guesswork. No scoring or structure." },
+    { name:"Strategy", time:"1–2 hours", task:"Debate whether to redesign signup or KYC. No scoring framework. Decide on gut instinct. No way to justify the decision to the client if challenged.", note:"Decision is subjective. Could be wrong. No audit trail to defend it later." },
+    { name:"Design system", time:"30–60 min", task:"Start designing. Realise 2 screens in that you're unsure about button styles. Check 3 old Figma files. Try to match components manually. Inconsistencies creep in.", note:"Design system lives in your head. Rebuilt from memory every project. Inconsistency compounds." },
+    { name:"Design", time:"4–6 hours", task:"Design 6 screens while second-guessing priorities. Make 3 decisions that contradict the brief. Discover halfway through a scope gap the client never mentioned. Partial restart.", note:"Designing without a clear brief leads to drift. Scope gaps surface mid-design — causing restarts." },
+    { name:"Review", time:"2 days wait", task:"Send to a colleague. Wait 1–2 days. Receive vague feedback: \"looks good but the button feels off.\" Revise based on instinct, not rules. No severity rating.", note:"Review is slow, subjective, inconsistent. No reference to design rules. No audit trail." },
+    { name:"Handoff", time:"2–3 hours", task:"Write dev specs manually from memory. Miss 3 edge cases — empty state, loading state, network error. Developer returns with questions 2 days later. Partial redesign needed.", note:"Incomplete specs block developers. Edge cases discovered in dev — the most expensive time." }
+  ],
+  after: [
+    { name:"Step 1 · 5min", time:"5 minutes",  task:"Paste the WhatsApp message into the intake form. Agent extracts 8 user stories with acceptance criteria, scores each feature by effort and impact, flags 2 ambiguous items for review.", note:"Output: \"Redesign email verification — impact 5/5, effort 2/5. Prioritise first.\" No waiting. No guessing." },
+    { name:"Step 2 · 3min", time:"3 minutes", task:"Agent runs system thinking. Flags that KYC and email verification share a data dependency — redesigning one breaks the other. Recommends designing both together with a scored brief.", note:"Decision brief: \"KYC flow — user value 5, complexity 4. Do together with email step or both will need rework.\"" },
+    { name:"Step 3 · 0min", time:"0 min (reused)", task:"Your design system is already defined in Notion — fintech colour tokens, button states, form components, WCAG AA rules. Figma template library loads the tokens automatically.", note:"First project costs a few hours to define. Every project after that: zero minutes. Compounds over time." },
+    { name:"Step 4 · 3–4hrs", time:"3–4 hours", task:"Open Figma. Strategy brief is pinned as a page. Design tokens loaded. Design 6 key screens — email verification, KYC steps 1–3, success state, error state — guided by the brief.", note:"Same design time, higher quality. Zero drift from requirements. All states covered because the brief specified them." },
+    { name:"Step 5 · 8min", time:"8 minutes", task:"Export frames. Paste into review agent with design system doc. Returns written critique: 2 critical issues, 3 improvements, 1 accessibility flag — all rule-referenced with exact component names.", note:"\"Button on screen 4 uses #3B82F6 — your system defines primary CTA as #185FA5. Fix before handoff.\" Instant. Specific." },
+    { name:"Handoff · 30min", time:"30 minutes", task:"Use the agent critique doc as the spec foundation. All edge cases already documented. Send to developer with complete states. Zero questions returned. Developer ships without blockers.", note:"Complete specs. No revisits. No blockers. Developer receives everything they need on first send." }
+  ]
+};
+
+function switchMode(mode) {
+  const timeline = document.getElementById('baTimeline');
+  const d = data[mode];
+  const btns = document.querySelectorAll('.ba-btn');
+  btns[0].classList.toggle('active', mode === 'before');
+  btns[1].classList.toggle('active', mode === 'after');
+  timeline.className = 'ba-timeline ' + mode + '-mode';
+  for(let i=1;i<=6;i++){
+    document.getElementById('s'+i+'name').textContent = d[i-1].name;
+    document.getElementById('s'+i+'time').textContent = d[i-1].time;
+    document.getElementById('s'+i+'task').textContent = d[i-1].task;
+    document.getElementById('s'+i+'note').textContent = d[i-1].note;
+  }
+}
+
+// ── STEP TABS ──────────────────────────────────────────────────────────────
+function switchTab(idx) {
+  document.querySelectorAll('.pc-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.step-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+}
+
+// ── SCROLL ANIMATIONS ──────────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const delay = e.target.dataset.delay || 0;
+      setTimeout(() => e.target.classList.add('visible'), parseInt(delay));
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.pipeline-step, .insight-card').forEach(el => observer.observe(el));
+
+// ── TIME BAR ANIMATION ─────────────────────────────────────────────────────
+const barObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      document.querySelectorAll('.time-bar-fill').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+      barObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+barObserver.observe(document.getElementById('timeBars'));
+</script>
+</body>
+</html>
